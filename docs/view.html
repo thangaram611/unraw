@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unraw</title>
+<p id="status" style="font:15px system-ui,sans-serif;padding:24px">unraw: fetching the file from GitHub…</p>
+<script>
+/*
+ * The unraw viewer. The whole of it is this script.
+ *
+ * A page opened from github.com inherits github.com's Content Security Policy, which stops scripts, fonts and
+ * styles from anywhere else. So unraw renders here instead, on a site that sends no such policy and has no
+ * access to your GitHub session:
+ *   1. The unraw button (or bookmarklet) on github.com opens this page and fetches the file there, as Raw does.
+ *   2. This page tells the tab that opened it that it is ready, and that tab hands the file over with
+ *      postMessage. That happens inside your browser; this page makes no request of its own.
+ *   3. The file replaces this page and runs like any page you open on the web.
+ */
+(() => {
+  const GITHUB = 'https://github.com';
+  const KEY = 'unraw';
+
+  const show = html => {
+    document.open();
+    document.write(html);
+    document.close();
+  };
+  const say = text => {
+    document.getElementById('status').textContent = text;
+  };
+
+  // Let go of the GitHub tab before anything from the file runs: the file gets no handle on it.
+  const github = window.opener;
+  window.opener = null;
+
+  if (!github) {
+    // A reload, or a visit with nothing to show. The copy kept for this tab is the only thing to go on.
+    const kept = sessionStorage.getItem(KEY);
+    if (kept === null) say('unraw: nothing to show here. Open an .html file on GitHub and press unraw.');
+    else show(kept);
+    return;
+  }
+
+  window.addEventListener('message', event => {
+    if (event.source !== github || event.origin !== GITHUB || !event.data?.unraw) return;
+    const { html, error } = event.data.unraw;
+    if (error !== undefined) {
+      say(`unraw could not fetch this file (${error}). Are you signed in to GitHub with access to this repository?`);
+      return;
+    }
+    // Kept for this tab only, so a reload works after the GitHub tab is gone. A file too large to keep still shows.
+    try { sessionStorage.setItem(KEY, html); } catch {}
+    show(html);
+  });
+  github.postMessage('unraw:ready', GITHUB);
+})();
+</script>
