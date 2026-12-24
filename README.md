@@ -14,7 +14,7 @@ GitHub shows HTML files as source. Every existing way around that either works o
 - The **GitHub Preview** userscript resolves the short-lived tokenised link GitHub issues for a private file and passes that link, as a URL parameter, to the author's website, which then loads your file. The link to your private file ends up in that site's address bar, history and hosting logs.
 - **htmlpreview** and its forks proxy the raw file and cannot read private repositories at all.
 
-unraw was written from scratch with one rule: **the file may not leave your browser.** It fetches the file the way the **Raw** button does, with your own GitHub session, and hands it to a viewer page inside your browser. The viewer is one static page, served by GitHub Pages from this repository; the file reaches it from the GitHub tab, inside your browser, and is never uploaded. There is no token to paste and no account to create. The userscript is about 120 lines and [the viewer](docs/view.html) about 55; read them.
+unraw was written from scratch with one rule: **the file may not leave your browser.** It fetches the file the way the **Raw** button does, with your own GitHub session, and hands it to a viewer page inside your browser. The viewer is one static page, served by GitHub Pages from this repository; the file reaches it from the GitHub tab, inside your browser, and is never uploaded. There is no token to paste and no account to create. The userscript is about 120 lines and [the viewer](docs/view.html) about 60; read them.
 
 | | unraw | Github Html Preview (extension) | GitHub Preview (userscript) | htmlpreview |
 | --- | --- | --- | --- | --- |
