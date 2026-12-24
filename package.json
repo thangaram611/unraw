@@ -1,0 +1,11 @@
+{
+  "name": "unraw",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "test:live": "UNRAW_LIVE=1 node --test"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.0"
+  }
+}

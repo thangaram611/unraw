@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>unraw · render GitHub HTML files, privately</title>
-<meta name="description" content="One click renders any .html file on GitHub in your browser. Works on private repositories you can read. No servers, no tokens.">
+<meta name="description" content="One click renders any .html file on GitHub as a working page, scripts and styles included. Works on private repositories you can read. No tokens, and your file is never uploaded.">
 <meta property="og:title" content="unraw · render GitHub HTML files, privately">
-<meta property="og:description" content="One click renders any .html file on GitHub in your browser. Works on private repositories you can read. No servers, no tokens.">
+<meta property="og:description" content="One click renders any .html file on GitHub as a working page, scripts and styles included. Works on private repositories you can read. No tokens, and your file is never uploaded.">
 <meta property="og:image" content="https://thangaram611.github.io/unraw/media/before-after.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -31,7 +31,6 @@
   .copy{display:flex;gap:8px;align-items:stretch;margin:10px 0 0}
   .copy input{flex:1;min-width:0;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--chip);color:var(--ink)}
   .copy button{font:600 14px inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
-  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.opts{grid-template-columns:1fr}}
   .opt a.btn{display:inline-block;margin-top:8px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
   .opt a.btn:hover{border-color:var(--blue)}
   code{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--chip);padding:1px 5px;border-radius:4px}
@@ -45,7 +44,7 @@
 <body>
 <main>
   <h1>unraw</h1>
-  <p class="tag">Un-raw your GitHub HTML files. One click renders any <code>.html</code> file on GitHub in your browser, privately. Works on private repositories you can read, on any branch. No servers, no tokens, nothing leaves your browser.</p>
+  <p class="tag">Un-raw your GitHub HTML files. One click renders any <code>.html</code> file on GitHub as a working page, scripts, styles and fonts included. Works on private repositories you can read, on any branch. No tokens. Your file goes from GitHub to your browser and nowhere else.</p>
   <img class="demo" src="https://thangaram611.github.io/unraw/media/demo.gif" width="1000" height="595" alt="One click: the unraw button beside Raw opens the rendered page in a new tab" loading="lazy">
 
   <div class="card primary">
@@ -67,40 +66,36 @@
       </ol>
     </details>
     <p class="hint" style="margin-top:12px">Then open any <code>.html</code> file on GitHub and click the bookmark.</p>
+    <p class="hint">Added it before 24 December 2026? Drag it again. A bookmark does not update itself, and the old one renders pages without their scripts.</p>
   </div>
 
   <h2>Prefer a button on the page itself?</h2>
-  <div class="opts">
-    <div class="card opt">
-      <b>Userscript</b>
-      <p class="hint">Adds an <b>unraw</b> button beside <b>Raw</b> on every HTML file page. Needs a userscript manager (Tampermonkey, Violentmonkey, or the Userscripts app on Safari). Updates automatically.</p>
-      <a class="btn" href="https://greasyfork.org/scripts/600316-unraw">Install from Greasy Fork</a>
-      <a class="btn" href="https://raw.githubusercontent.com/thangaram611/unraw/main/unraw.user.js">Install from GitHub</a>
-    </div>
-    <div class="card opt">
-      <b>Browser extension</b>
-      <p class="hint">One-click install from the Chrome Web Store, Firefox Add-ons and Edge Add-ons. Coming; the listings will appear here.</p>
-      <a class="btn" href="https://github.com/thangaram611/unraw">Follow on GitHub</a>
-    </div>
+  <div class="card opt">
+    <b>Userscript</b>
+    <p class="hint">Adds an <b>unraw</b> button beside <b>Raw</b> on every HTML file page. Needs a userscript manager (Tampermonkey, Violentmonkey, or the Userscripts app on Safari). Updates automatically.</p>
+    <a class="btn" href="https://greasyfork.org/scripts/600316-unraw">Install from Greasy Fork</a>
+    <a class="btn" href="https://raw.githubusercontent.com/thangaram611/unraw/main/unraw.user.js">Install from GitHub</a>
   </div>
 
   <h2>Why unraw, and not the others</h2>
   <div class="card">
     <p>Other tools that preview HTML from private GitHub repositories make your file pass through a third party: one sends your GitHub token to its author's server and renders on the author's domain; another hands a tokenised link to your private file to its author's website; the public-only ones cannot read private repositories at all.</p>
-    <p><b>unraw has one rule: the file may not leave your browser.</b> It does what the Raw button does, with your own GitHub session, and renders locally. No server, no token, no account, no site other than github.com in the path. Full comparison in the <a href="https://github.com/thangaram611/unraw#why-unraw-exists">README</a>.</p>
+    <p><b>unraw has one rule: the file may not leave your browser.</b> It fetches the file the way the Raw button does, with your own GitHub session, and hands it to a viewer page inside your browser. Your file is never uploaded, there is no token to paste and no account to create. Full comparison in the <a href="https://github.com/thangaram611/unraw#why-unraw-exists">README</a>.</p>
   </div>
 
   <h2>How it works</h2>
   <ul>
     <li>On a file page (<code>github.com/&lt;owner&gt;/&lt;repo&gt;/blob/&lt;ref&gt;/&lt;file&gt;.html</code>) it fetches the same path with <code>/blob/</code> replaced by <code>/raw/</code>. GitHub serves it with your own session, exactly as the <b>Raw</b> button does; for private files that is a short-lived redirect.</li>
-    <li>The text goes into a local <code>blob:</code> URL, which your browser renders like any page.</li>
-    <li>No request goes anywhere but GitHub. No token is typed, stored or sent. Nothing is logged.</li>
+    <li>It opens <a href="view.html">the viewer</a>, one static page on this site, in a new tab. The GitHub tab hands the file to it with <code>postMessage</code>, inside your browser, and the viewer writes it into its own tab.</li>
+    <li>The viewer is asked for without a referrer, so that request does not say which file you are reading. No token is typed, stored or sent, and unraw has no server of its own to log anything.</li>
+    <li>The page then runs on this site, not on github.com: it has no more access to GitHub than any other website, and no handle on the tab it came from.</li>
   </ul>
 
   <h2>Limitations</h2>
   <ul>
-    <li>Pages that reference <b>relative</b> files (<code>./style.css</code>, <code>img/x.png</code>) render without them; self-contained pages (inline CSS, inline SVG, data URLs, absolute links) render completely.</li>
-    <li>Inline scripts run inside the <code>blob:</code> page, isolated from GitHub. Treat a preview the way you would treat opening a downloaded file.</li>
+    <li>Pages that reference <b>relative</b> files (<code>./style.css</code>, <code>img/x.png</code>) render without them. Everything inline works, and so does anything referenced by a full <code>https://</code> address.</li>
+    <li>The preview is a live page: its scripts run, and what it references your browser fetches. Preview files you would be willing to open as a web page.</li>
+    <li>All previews run on this one site and share its <code>localStorage</code>.</li>
   </ul>
 
   <footer>
@@ -108,8 +103,37 @@
   </footer>
 </main>
 <script>
-  // The bookmarklet. Kept here once so the drag link and the copy box can never drift apart.
-  const code = "javascript:(()=>{if(!/\\/blob\\//.test(location.pathname)||!/\\.html?$/i.test(location.pathname)){alert('unraw: open an .html file page on GitHub first.');return}const t=window.open('','_blank');if(!t)return;const p=t.document.createElement('p');p.style.cssText='font:15px system-ui,sans-serif;padding:24px';p.textContent='unraw: fetching the file from GitHub\\u2026';t.document.body.appendChild(p);t.document.title='unraw';fetch(location.pathname.replace('/blob/','/raw/')).then(r=>{if(!r.ok)throw new Error('GitHub answered '+r.status);return r.text()}).then(h=>{t.location.href=URL.createObjectURL(new Blob([h],{type:'text/html'}))}).catch(e=>{p.textContent='unraw could not fetch this file ('+e.message+'). Are you signed in to GitHub with access to this repository?'})})();";
+  // The bookmarklet, written out so it can be read. It takes the same steps as the button in unraw.user.js,
+  // which carries the comments. No line comments inside: the lines are joined into one below.
+  const bookmarklet = () => {
+    const VIEWER = 'https://thangaram611.github.io/unraw/view.html';
+    const VIEWER_ORIGIN = new URL(VIEWER).origin;
+    const FILE_PAGE = /^(\/[^/]+\/[^/]+)\/blob\/(.+\.html?)$/i;
+    if (location.origin !== 'https://github.com' || !FILE_PAGE.test(location.pathname)) {
+      alert('unraw: open an .html file page on GitHub first.');
+      return;
+    }
+    const tab = window.open('', '_blank');
+    if (!tab) return;
+    const link = tab.document.createElement('a');
+    link.href = VIEWER;
+    tab.document.body.appendChild(link);
+    link.click();
+    const file = fetch(location.pathname.replace(FILE_PAGE, '$1/raw/$2'), { credentials: 'same-origin' })
+      .then(response => {
+        if (!response.ok) throw new Error('GitHub answered ' + response.status);
+        return response.text();
+      })
+      .then(html => ({ html }), error => ({ error: String(error.message || error) }));
+    const answer = async event => {
+      if (event.source !== tab || event.origin !== VIEWER_ORIGIN || event.data !== 'unraw:ready') return;
+      window.removeEventListener('message', answer);
+      tab.postMessage({ unraw: await file }, VIEWER_ORIGIN);
+    };
+    window.addEventListener('message', answer);
+  };
+  // A bookmark holds one line. Kept here once so the drag link and the copy box can never drift apart.
+  const code = 'javascript:(' + String(bookmarklet).replace(/\n\s*/g, '') + ')();';
   const link = document.getElementById('bookmarklet');
   link.setAttribute('href', code);
   link.addEventListener('click', e => { e.preventDefault(); alert('Drag this button to your bookmarks bar, then click it on a GitHub HTML file page.'); });

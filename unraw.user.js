@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         unraw
 // @namespace    https://github.com/thangaram611/unraw
-// @version      1.0.1
-// @description  Un-raw your GitHub HTML files: one click renders any .html file on GitHub in your browser, privately. Works on private repositories you can read, on any branch. No servers, no tokens, nothing leaves your browser.
+// @version      1.1.0
+// @description  Un-raw your GitHub HTML files: one click renders any .html file on GitHub as a working page, scripts and styles included. Works on private repositories you can read, on any branch. No tokens; your file goes from GitHub to your browser and nowhere else.
 // @author       thangaram611
 // @license      MIT
 // @homepageURL  https://github.com/thangaram611/unraw
@@ -15,43 +15,56 @@
 // ==/UserScript==
 
 /*
- * How it works, in three lines:
- *   1. On a file page like github.com/<owner>/<repo>/blob/<ref>/<path>.html, add a "Preview" button beside "Raw".
+ * How it works:
+ *   1. On a file page like github.com/<owner>/<repo>/blob/<ref>/<path>.html, add an "unraw" button beside "Raw".
  *   2. On click, fetch the same path with /blob/ replaced by /raw/. GitHub answers with your own session,
  *      so private files you can read are returned (via a short-lived redirect to raw.githubusercontent.com).
- *   3. Put the text in a local blob: URL and open it in a new tab. The browser renders it like any page.
+ *   3. Open the viewer, a static page on GitHub Pages (docs/view.html in this repository), in a new tab and
+ *      hand it the text with postMessage. The viewer writes the text into its own tab.
  *
- * Nothing is sent anywhere except to GitHub itself, exactly as if you had clicked "Raw".
+ * Why a viewer: a page opened from github.com inherits GitHub's Content Security Policy, which stops its
+ * scripts, fonts and styles, and shares github.com's origin. On the viewer's site the file runs like any
+ * web page and has no access to your GitHub session.
+ *
+ * The file goes from GitHub to this tab to the viewer's tab. It is never sent to a server.
  */
 (() => {
   'use strict';
 
   const BUTTON_ID = 'unraw-preview-button';
-  const HTML_FILE = /\.html?$/i;
+  const VIEWER = 'https://thangaram611.github.io/unraw/view.html';
+  const VIEWER_ORIGIN = new URL(VIEWER).origin;
+  const FILE_PAGE = /^(\/[^/]+\/[^/]+)\/blob\/(.+\.html?)$/i;
 
-  const isHtmlBlobPage = () =>
-    /^\/[^/]+\/[^/]+\/blob\//.test(location.pathname) && HTML_FILE.test(location.pathname);
+  const isHtmlBlobPage = () => FILE_PAGE.test(location.pathname);
 
-  const rawPath = () => location.pathname.replace('/blob/', '/raw/');
+  const rawPath = () => location.pathname.replace(FILE_PAGE, '$1/raw/$2');
 
-  const fileName = () => decodeURIComponent(location.pathname.split('/').pop() || 'preview.html');
-
-  const open = async () => {
-    // Open the tab synchronously, inside the click, so popup blockers allow it; navigate it once the file is here.
+  const open = () => {
+    // Open the tab synchronously, inside the click, so popup blockers allow it.
     const tab = window.open('', '_blank');
     if (!tab) return;
-    tab.document.title = `unraw · ${fileName()}`;
-    tab.document.body.innerHTML = '<p style="font:15px system-ui,sans-serif;padding:24px">unraw: fetching the file from GitHub…</p>';
-    try {
-      const response = await fetch(rawPath(), { credentials: 'same-origin' });
-      if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
-      const html = await response.text();
-      tab.location.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    } catch (error) {
-      tab.document.body.innerHTML =
-        `<p style="font:15px system-ui,sans-serif;padding:24px">unraw could not fetch this file (${String(error.message || error)}). ` +
-        'Are you signed in to GitHub with access to this repository?</p>';
-    }
+    // Send it to the viewer from the inside. A request that starts in a blank page carries no referrer,
+    // so asking for the viewer does not say which file you are reading.
+    const link = tab.document.createElement('a');
+    link.href = VIEWER;
+    tab.document.body.appendChild(link);
+    link.click();
+
+    const file = fetch(rawPath(), { credentials: 'same-origin' })
+      .then(response => {
+        if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
+        return response.text();
+      })
+      .then(html => ({ html }), error => ({ error: String(error.message || error) }));
+
+    // The viewer says when it is ready. Answer that tab, once, and only while it is still the viewer.
+    const answer = async event => {
+      if (event.source !== tab || event.origin !== VIEWER_ORIGIN || event.data !== 'unraw:ready') return;
+      window.removeEventListener('message', answer);
+      tab.postMessage({ unraw: await file }, VIEWER_ORIGIN);
+    };
+    window.addEventListener('message', answer);
   };
 
   const insertButton = () => {
@@ -79,7 +92,7 @@
       if (name.startsWith('data-') && name !== 'data-testid') button.setAttribute(name, value);
     }
     button.textContent = 'unraw';
-    button.title = 'unraw: render this HTML file in a new tab (nothing leaves your browser)';
+    button.title = 'unraw: render this HTML file in a new tab (the file is not sent to any server)';
     button.addEventListener('click', event => {
       event.currentTarget.blur(); // no lingering focus ring after the new tab opens
       open();
