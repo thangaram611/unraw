@@ -93,6 +93,31 @@ const click = async (context, page, selector) => {
 
 const rendered = tab => tab.waitForFunction(() => window.ran?.load === true);
 
+// What the fixture looks like when it is the page, whole and alone.
+const pageState = tab =>
+  tab.evaluate(() => ({
+    origin: location.origin,
+    opener: window.opener,
+    ran: window.ran,
+    text: document.getElementById('text').textContent,
+    color: getComputedStyle(document.getElementById('text')).color,
+    mode: document.compatMode,
+    title: document.title,
+    titles: document.querySelectorAll('title').length,
+    viewerLeftovers: document.querySelectorAll('#status').length,
+  }));
+const WORKING_PAGE = {
+  origin: VIEWER_ORIGIN,
+  opener: null,
+  ran: { inline: true, lib: true, domContentLoaded: true, load: true, storage: 'kept' },
+  text: 'Résumé ✓ 日本語',
+  color: 'rgb(1, 2, 3)',
+  mode: 'CSS1Compat',
+  title: 'fixture',
+  titles: 1,
+  viewerLeftovers: 0,
+};
+
 for (const engine of [chromium, firefox, webkit]) {
   describe(engine.name(), () => {
     let browser;
@@ -107,26 +132,7 @@ for (const engine of [chromium, firefox, webkit]) {
       await rendered(tab);
 
       assert.deepEqual(seen.raw, ['/o/r/raw/main/dir/page.html']);
-      assert.deepEqual(
-        await tab.evaluate(() => ({
-          origin: location.origin,
-          opener: window.opener,
-          ran: window.ran,
-          text: document.getElementById('text').textContent,
-          color: getComputedStyle(document.getElementById('text')).color,
-          mode: document.compatMode,
-          title: document.title,
-        })),
-        {
-          origin: VIEWER_ORIGIN,
-          opener: null,
-          ran: { inline: true, lib: true, domContentLoaded: true, load: true, storage: 'kept' },
-          text: 'Résumé ✓ 日本語',
-          color: 'rgb(1, 2, 3)',
-          mode: 'CSS1Compat',
-          title: 'fixture',
-        },
-      );
+      assert.deepEqual(await pageState(tab), WORKING_PAGE);
       assert.equal(seen.viewer[0].referer, undefined, 'the viewer request must not say which file is being read');
 
       await tab.click('#jump');
@@ -143,7 +149,7 @@ for (const engine of [chromium, firefox, webkit]) {
       await page.close();
       await tab.reload();
       await rendered(tab);
-      assert.equal(await tab.evaluate(() => document.getElementById('text').textContent), 'Résumé ✓ 日本語');
+      assert.deepEqual(await pageState(tab), WORKING_PAGE, 'a reloaded preview is the same page, not the file poured into the viewer');
       await context.close();
     });
 

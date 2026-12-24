@@ -19,7 +19,13 @@
   const GITHUB = 'https://github.com';
   const KEY = 'unraw';
 
+  // A page can only be replaced once it has finished loading. Any earlier and write() pours the file
+  // into this page, or the file never gets a load event of its own.
   const show = html => {
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', () => setTimeout(show, 0, html));
+      return;
+    }
     document.open();
     document.write(html);
     document.close();
